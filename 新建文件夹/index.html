@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9f5ee">
+  <title>糖片放映室 · AI 影像与视觉设计</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f9f5ee;
+      --ink: #201b2c;
+      --blue: #3222bb;
+      --mint: #dfecd4;
+      --lavender: #e4d7f5;
+      --sky: #d6ebf6;
+      --cover-sheet: url("糖片放映室-AI作品集设计长图.png");
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    button { color: inherit; font: inherit; cursor: pointer; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--blue); outline-offset: 5px; }
+    .wrap { width: min(1120px, calc(100% - 2 * clamp(18px, 5vw, 72px))); margin-inline: auto; }
+    .nav, .footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding-block: 20px;
+      font-weight: 700;
+    }
+    .nav { border-bottom: 1px solid #b2a9b0; }
+    .wordmark { font-size: clamp(17px, 2.5vw, 24px); font-weight: 900; white-space: nowrap; }
+    .nav-links { display: flex; gap: clamp(12px, 3vw, 32px); font-size: clamp(12px, 2vw, 15px); }
+    .nav-links a:hover, .footer-row a:hover { color: var(--blue); }
+    .hero { padding-block: clamp(36px, 7vw, 88px) clamp(28px, 5vw, 58px); }
+    h1, h2, p { margin: 0; }
+    h1, h2 { line-height: 1.06; font-weight: 900; letter-spacing: -.045em; }
+    h1 { font-size: clamp(30px, 7.2vw, 92px); }
+    h2 { font-size: clamp(30px, 5.7vw, 64px); }
+    .subtitle { margin-block: 14px 24px; font-size: clamp(14px, 2vw, 20px); }
+    .cover {
+      display: block;
+      position: relative;
+      aspect-ratio: var(--ratio);
+      background: var(--lavender) var(--cover-sheet) var(--position) / var(--size) no-repeat;
+    }
+    .showreel { display: grid; grid-template-columns: minmax(0, 4.4fr) minmax(125px, 1fr); }
+    .showreel-cover, .project {
+      border: 0;
+      padding: 0;
+      text-align: start;
+    }
+    .showreel-cover:hover { filter: saturate(1.12); }
+    .project:hover .cue { transform: scale(1.09); }
+    .reel-label {
+      display: grid;
+      align-content: center;
+      gap: 8px;
+      padding: clamp(12px, 2.6vw, 32px);
+      background: var(--lavender);
+      font-size: clamp(15px, 2.4vw, 27px);
+      line-height: 1.2;
+    }
+    .reel-label span { font-size: clamp(11px, 1.4vw, 14px); font-weight: 650; letter-spacing: .08em; }
+    .cue {
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      transition: transform .2s ease;
+    }
+    .cue[hidden] { display: none; }
+    .collection { padding-block: clamp(32px, 5vw, 65px); }
+    .films { background: var(--mint); }
+    .designs { background: var(--sky); }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px 25px;
+      margin-bottom: 25px;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px clamp(5px, 1.3vw, 17px);
+    }
+    .filter {
+      position: relative;
+      isolation: isolate;
+      min-height: 46px;
+      border: 0;
+      padding: 8px 10px 14px;
+      background: transparent;
+      font-size: clamp(13px, 2vw, 17px);
+      font-weight: 750;
+    }
+    .filter-label { display: block; transition: scale 240ms cubic-bezier(.2, .85, .3, 1); }
+    .filter:hover .filter-label { scale: 1.04; }
+    .filter[aria-pressed="true"] { color: var(--blue); z-index: 1; }
+    .filter[aria-pressed="true"] .filter-label { scale: 1.09; }
+    .filter.replaying .filter-label { animation: tap 420ms cubic-bezier(.25, .8, .35, 1) both; }
+    @keyframes tap {
+      0% { scale: 1; }
+      50% { scale: 1.15; }
+      100% { scale: 1.09; }
+    }
+    .ink {
+      position: absolute;
+      left: -5%;
+      bottom: 1px;
+      width: 110%;
+      height: 16px;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .ink path { stroke-linecap: round; }
+    .draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
+    .replaying .draw { animation: draw 420ms cubic-bezier(.3, .66, .35, 1) backwards; }
+    .replaying .draw-second { animation-duration: 410ms; animation-delay: 115ms; }
+    @keyframes draw { from { stroke-dashoffset: 1; } }
+    .spark {
+      fill: #f7bd38;
+      stroke: #8045ad;
+      stroke-width: .7;
+      paint-order: stroke fill;
+      opacity: 0;
+    }
+    .replaying .spark { animation: shoot 620ms 65ms cubic-bezier(.22, .65, .32, 1) both; }
+    @keyframes shoot {
+      0% { opacity: 0; }
+      22% { opacity: 1; }
+      72% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2vw, 24px); }
+    .designs .grid { grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); }
+    .project { background: transparent; }
+    .project[hidden] { display: none; }
+    .project .cover { overflow: hidden; }
+    .project-meta {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: 7px 10px;
+      padding: 11px 0 5px;
+    }
+    .project-type { color: var(--blue); font-size: .8rem; font-weight: 750; }
+    .project-title { font-weight: 850; }
+    .cue {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      width: 38px;
+      height: 38px;
+      background: var(--paper);
+      font-size: 18px;
+    }
+    .grid.changing .project:not([hidden]) { animation: reveal 360ms cubic-bezier(.25, .7, .25, 1) both; }
+    @keyframes reveal { from { opacity: .45; transform: translateY(5px); } }
+    .footer-row { padding-block: 26px 35px; }
+    .footer-row p { font-size: .87rem; font-weight: 500; margin-top: 4px; }
+    dialog {
+      width: min(820px, calc(100vw - 32px), var(--cover-dialog-width));
+      border: 1px solid #bfb6c9;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+    }
+    dialog::backdrop { background: #1b1529b8; }
+    .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; }
+    .dialog-head h2 { font-size: clamp(20px, 4vw, 34px); }
+    .dialog-head button { width: 40px; height: 40px; border: 1px solid; border-radius: 50%; background: transparent; }
+    #detail-note { padding: 13px 18px; font-size: .875rem; }
+    #detail-note[hidden] { display: none; }
+    @media (max-width: 560px) {
+      .showreel { grid-template-columns: 1fr; }
+      .reel-label { grid-auto-flow: column; justify-content: space-between; align-items: center; padding: 12px; }
+      .project-meta { grid-template-columns: 1fr auto; }
+      .project-type { grid-column: 1 / -1; }
+      .cue { width: 28px; height: 28px; right: 6px; bottom: 6px; font-size: 14px; }
+      .filter { padding-inline: 7px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body id="top">
+  <header class="wrap nav">
+    <a class="wordmark" href="#top">糖片放映室</a>
+    <nav class="nav-links" aria-label="网站导航">
+      <a href="#films">影像作品</a>
+      <a href="#designs">设计作品</a>
+      <a href="#about">关于</a>
+    </nav>
+  </header>
+  <main>
+    <section class="wrap hero" aria-labelledby="page-title">
+      <h1 id="page-title">AI 影像与视觉设计</h1>
+      <p class="subtitle">广告、短剧、微电影、漫剧与平面设计</p>
+      <div class="showreel">
+        <button class="cover showreel-cover" type="button" aria-label="查看作品混剪封面"></button>
+        <div class="reel-label"><strong>作品混剪</strong><span>SHOWREEL</span></div>
+      </div>
+    </section>
+    <section class="films collection" id="films" aria-labelledby="films-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="films-title">影像作品</h2>
+          <div class="filters" role="group" aria-label="影像作品筛选"></div>
+        </div>
+        <div class="grid" id="film-results" aria-label="影像作品列表"></div>
+      </div>
+    </section>
+    <section class="designs collection" id="designs" aria-labelledby="designs-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="designs-title">设计作品</h2>
+          <div class="filters" role="group" aria-label="设计作品筛选"></div>
+        </div>
+        <div class="grid" id="design-results" aria-label="设计作品列表"></div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap footer-row" id="about">
+    <div><strong>关于我</strong><p>用 AI 创作影像与视觉设计。</p></div>
+    <a href="#top">返回顶部 ↑</a>
+  </footer>
+  <dialog id="detail" aria-labelledby="detail-title">
+    <div class="dialog-head">
+      <h2 id="detail-title"></h2>
+      <form method="dialog"><button type="submit" aria-label="关闭预览">×</button></form>
+    </div>
+    <div class="cover" id="detail-cover"></div>
+    <p id="detail-note">示例封面 · 待接入视频</p>
+  </dialog>
+  <template id="ink-template">
+    <svg class="ink" viewBox="0 0 108 18" preserveAspectRatio="none" aria-hidden="true">
+      <path class="draw" d="M 2 10 C 22 10 51 2 86 5 Q 94 5 99 6" pathLength="1" fill="none" stroke="#eb5c9c" stroke-width="3.2"/>
+      <path class="draw draw-second" d="M 14 15 C 36 14 63 10 91 11 Q 103 11 106 10" pathLength="1" fill="none" stroke="#9a71ea" stroke-width="2.7"/>
+      <g class="spark">
+        <g>
+          <path d="M 0 -7 Q 1 -1 7 0 Q 1 1 0 7 Q -1 1 -7 0 Q -1 -1 0 -7 Z"/>
+          <animateMotion begin="indefinite" dur="620ms" fill="freeze" rotate="auto"
+            calcMode="spline" keyTimes="0;1" keyPoints="0;1" keySplines=".22 .65 .32 1"
+            path="M 2 10 C 22 10 51 2 86 5 Q 100 5 108 -7"/>
+        </g>
+      </g>
+    </svg>
+  </template>
+  <template id="project-template">
+    <button class="project" type="button">
+      <span class="cover"><span class="cue" aria-hidden="true"></span></span>
+      <span class="project-meta">
+        <span class="project-type"></span>
+        <span class="project-title"></span>
+      </span>
+    </button>
+  </template>
+  <script>
+    // Rectangles are measured in the existing 724 × 2172 design mockup.
+    const reel = { title: "作品混剪", duration: "01:20", crop: [3, 278, 603, 391] };
+    const films = [
+      { types: ["广告"], title: "气泡实验室", duration: "00:30", crop: [18, 854, 336, 231] },
+      { types: ["短剧"], title: "下班以后", duration: "05:42", crop: [372, 854, 335, 231] },
+      { types: ["微电影"], title: "海风来信", duration: "14:26", crop: [18, 1150, 336, 247] },
+      { types: ["漫剧"], title: "云上邮局", duration: "07:28", crop: [372, 1150, 335, 247] }
+    ];
+    const designs = [
+      { types: ["海报设计"], title: "行星之间", crop: [13, 1676, 466, 365], hasCue: true },
+      { types: ["包装设计", "品牌视觉"], title: "色块实验", crop: [491, 1676, 221, 365] }
+    ];
+    const ink = document.querySelector("#ink-template");
+    const projectTemplate = document.querySelector("#project-template");
+    const detail = document.querySelector("#detail");
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+    function setCover(element, [x, y, width, height]) {
+      const widthPercent = 724 / width * 100;
+      const heightPercent = 2172 / height * 100;
+      const xPercent = x / (724 - width) * 100;
+      const yPercent = y / (2172 - height) * 100;
+      element.style.setProperty("--ratio", width + " / " + height);
+      element.style.setProperty("--size", widthPercent + "% " + heightPercent + "%");
+      element.style.setProperty("--position", xPercent + "% " + yPercent + "%");
+    }
+
+    function showProject(project) {
+      document.querySelector("#detail-title").textContent = project.title;
+      document.querySelector("#detail-note").hidden = !project.duration;
+      const [, , width, height] = project.crop;
+      detail.style.setProperty("--cover-dialog-width", 68 * width / height + "vh");
+      setCover(document.querySelector("#detail-cover"), project.crop);
+      detail.showModal();
+    }
+
+    function renderCollection(sectionId, types, projects) {
+      const section = document.getElementById(sectionId);
+      const filters = section.querySelector(".filters");
+      const grid = section.querySelector(".grid");
+      const entries = projects.map(project => {
+        const card = projectTemplate.content.firstElementChild.cloneNode(true);
+        const cover = card.querySelector(".cover");
+        card.querySelector(".project-type").textContent = project.types.join(" / ");
+        card.querySelector(".project-title").textContent = project.title;
+        if (project.duration) {
+          card.setAttribute("aria-label", project.types[0] + " " + project.title + "，时长 " + project.duration);
+        }
+        const cue = card.querySelector(".cue");
+        cue.textContent = "+";
+        cue.hidden = Boolean(project.duration || project.hasCue);
+        setCover(cover, project.crop);
+        card.addEventListener("click", () => showProject(project));
+        grid.append(card);
+        return { card, project };
+      });
+      const buttons = ["全部", ...types].map(type => {
+        const button = document.createElement("button");
+        const label = document.createElement("span");
+        button.type = "button";
+        button.className = "filter";
+        button.setAttribute("aria-controls", grid.id);
+        button.setAttribute("aria-pressed", String(type === "全部"));
+        label.className = "filter-label";
+        label.textContent = type;
+        button.append(label);
+        filters.append(button);
+        button.addEventListener("click", () => selectCategory(button, type));
+        return button;
+      });
+
+      function selectCategory(selected, type) {
+        for (const button of buttons) {
+          button.setAttribute("aria-pressed", String(button === selected));
+          button.classList.remove("replaying");
+          button.querySelector(".ink")?.remove();
+        }
+        selected.append(ink.content.cloneNode(true));
+        selected.getBoundingClientRect();
+        selected.classList.add("replaying");
+        if (!reducedMotion.matches) selected.querySelector("animateMotion").beginElementAt(.065);
+
+        if (grid.dataset.active === type) return;
+        grid.dataset.active = type;
+        grid.classList.remove("changing");
+        for (const { card, project } of entries) {
+          card.hidden = type !== "全部" && !project.types.includes(type);
+        }
+        grid.getBoundingClientRect();
+        grid.classList.add("changing");
+      }
+
+      grid.dataset.active = "全部";
+      buttons[0].append(ink.content.cloneNode(true));
+    }
+
+    const reelButton = document.querySelector(".showreel-cover");
+    setCover(reelButton, reel.crop);
+    reelButton.addEventListener("click", () => showProject(reel));
+    renderCollection("films", ["广告", "短剧", "微电影", "漫剧"], films);
+    renderCollection("designs", ["海报设计", "品牌视觉", "包装设计"], designs);
+  </script>
+</body>
+</html>
